@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NO-SLOP — AI Slop 판별기</title>
+<meta name="description" content="링크드인 글·기획서·소개글의 AI 티를 100점 만점으로 판별하고 담백한 문장으로 고칩니다. 한국어·English 지원, 브라우저에서만 동작합니다.">
+<meta name="theme-color" content="#FAF9F6">
+<meta property="og:title" content="NO-SLOP — AI Slop 판별기">
+<meta property="og:description" content="AI 티 나는 문장을, 사람 말로 고칩니다. 브라우저에서만 동작하는 무료 AI Slop 판별기.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FAF9F6'/%3E%3Ctext x='8' y='46' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='40' fill='%23111111'%3EN%3C/text%3E%3Ccircle cx='50' cy='42' r='6' fill='%23D9381E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-head">
+    <a class="brand" href="./" aria-label="NO-SLOP 홈">NO-SLOP<span class="brand-dot">.</span></a>
+    <span class="head-note">AI SLOP DETECTOR — 국문 / EN</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="kicker">AI SLOP DETECTOR</p>
+      <h1>AI 티 나는 문장을,<br>사람 말로 고칩니다.</h1>
+      <p class="lede">링크드인 글·기획서·소개글을 붙여 넣으면 클리셰, 추상어, 단조로운 리듬을 잡아내고 담백한 초안으로 다시 씁니다. 입력한 글은 서버로 가지 않고 이 브라우저에서만 처리됩니다.</p>
+    </section>
+
+    <div class="workspace">
+      <div class="col-main">
+
+      <!-- 01 원고 -->
+      <section class="panel editor" id="editorPanel">
+        <div class="sec-head">
+          <span class="sec-no">01</span>
+          <h2>원고</h2>
+          <span class="sec-aside" id="wordCount">0 단어 · 0자</span>
+        </div>
+        <label class="sr-only" for="input">검사할 글</label>
+        <textarea id="input" spellcheck="false" placeholder="검사할 글을 여기에 붙여 넣으세요. (한국어 · English)&#10;&#10;바로 체험해 보려면 아래 샘플을 누르세요."></textarea>
+        <div class="samples" id="sampleRow">
+          <span class="row-label">샘플</span>
+          <button type="button" class="chip" data-sample="slop">AI 슬롭</button>
+          <button type="button" class="chip" data-sample="draft">보통 초안</button>
+          <button type="button" class="chip" data-sample="po">PO 메모</button>
+          <button type="button" class="text-btn" id="clearBtn">지우기</button>
+        </div>
+        <p class="sample-note" id="sampleNote" hidden></p>
+      </section>
+
+      <!-- 02 교정 표시 -->
+      <section class="panel" id="hlSection" hidden>
+        <div class="sec-head">
+          <span class="sec-no">02</span>
+          <h2>교정 표시</h2>
+          <span class="sec-aside" id="flagCount"></span>
+        </div>
+        <p class="hint" id="hlHint">표시된 구절을 누르면 왜 걸렸는지와 대체 표현이 나옵니다.</p>
+        <div class="legend" id="legend">
+          <span class="lg"><i class="sw sw-cliche"></i>클리셰·과장</span>
+          <span class="lg"><i class="sw sw-abstract"></i>추상명사</span>
+          <span class="lg"><i class="sw sw-structure"></i>문형</span>
+          <span class="lg"><i class="sw sw-filler"></i>군더더기</span>
+          <span class="lg"><i class="sw sw-emoji"></i>이모지</span>
+        </div>
+        <div class="hl-text" id="hlText"></div>
+        <div class="detail" id="detail" hidden>
+          <div class="detail-head">
+            <span class="detail-type" id="detailType"></span>
+            <button type="button" class="detail-close" id="detailClose" aria-label="닫기">×</button>
+          </div>
+          <p class="detail-quote" id="detailQuote"></p>
+          <p class="detail-why" id="detailWhy"></p>
+          <div class="detail-fix-wrap" id="detailFixWrap">
+            <p class="detail-label">이렇게 바꿔보세요</p>
+            <ul class="detail-fix" id="detailFix"></ul>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="detailApply" hidden>이 표현 바꾸기</button>
+        </div>
+      </section>
+
+      <!-- 03 담백 리라이트 -->
+      <section class="panel" id="rwSection" hidden>
+        <div class="sec-head">
+          <span class="sec-no">03</span>
+          <h2>담백 리라이트</h2>
+        </div>
+        <p class="hint" id="rwHint">룰 기반 초안 — 걸린 표현을 지우고 압축했습니다. 문맥은 직접 한 번 더 다듬어 주세요.</p>
+        <div class="rw-out" id="rwOut"></div>
+        <div class="rw-actions">
+          <button type="button" class="btn btn-dark btn-sm" id="rwCopy">복사</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="rwAi" hidden>AI로 더 다듬기</button>
+          <span class="rw-status" id="rwStatus" role="status"></span>
+        </div>
+        <p class="rw-ai-note" id="rwAiNote" hidden>AI 리라이트 결과입니다. 원문은 아래 01 원고에 그대로 남아 있습니다.</p>
+      </section>
+
+      <!-- 04 레퍼런스 비교 -->
+      <section class="panel" id="refSection">
+        <div class="sec-head">
+          <span class="sec-no">04</span>
+          <h2>레퍼런스 문체 비교</h2>
+        </div>
+        <p class="hint">좋아하는 빅테크 CEO·PO의 공개 글을 붙여 넣으면 내 글과 문체 지표를 나란히 비교합니다. 링크를 가져오지 않고, 여기 붙인 글만 이 브라우저에서 계산합니다.</p>
+        <label class="sr-only" for="refInput">레퍼런스 글</label>
+        <textarea id="refInput" class="ref-input" spellcheck="false" placeholder="레퍼런스 글을 여기에 붙여 넣으세요. (예: 좋아하는 PO의 링크드인 글)"></textarea>
+        <div id="refResult" hidden>
+          <table class="cmp" id="cmpTable">
+            <thead>
+              <tr><th scope="col">지표</th><th scope="col">내 글</th><th scope="col">레퍼런스</th></tr>
+            </thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+          <div class="ref-note" id="refNote"></div>
+        </div>
+        <p class="ref-wait" id="refWait" hidden>내 글과 레퍼런스를 모두 넣으면 비교표가 나타납니다.</p>
+      </section>
+
+      <!-- 설정 -->
+      <section class="panel settings" id="settingsPanel">
+        <details id="byokDetails">
+          <summary>
+            <span class="sec-no">설정</span>
+            <span>내 API 키로 심화 리라이트</span>
+            <em>선택 · 기본 꺼짐</em>
+          </summary>
+          <div class="settings-body">
+            <p class="hint">기본 분석과 리라이트는 키 없이 전부 무료로 동작합니다. 키를 넣으면 AI가 문맥까지 보고 한 번 더 다듬어 줍니다. 키는 이 브라우저의 localStorage에만 저장되고, 리라이트를 누를 때 선택한 회사(OpenAI 또는 Google) API로만 전송됩니다. 서버에는 저장되지 않습니다.</p>
+            <div class="field-row">
+              <label class="field" for="byokProvider">
+                <span>제공자</span>
+                <select id="byokProvider">
+                  <option value="openai">OpenAI · gpt-4o-mini</option>
+                  <option value="gemini">Google Gemini · gemini-2.5-flash</option>
+                </select>
+              </label>
+              <label class="field field-grow" for="byokKey">
+                <span>API 키</span>
+                <input id="byokKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... 또는 AIza...">
+              </label>
+            </div>
+            <div class="rw-actions">
+              <button type="button" class="btn btn-dark btn-sm" id="byokSave">저장</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="byokClear">키 삭제</button>
+              <span class="rw-status" id="byokStatus" role="status"></span>
+            </div>
+          </div>
+        </details>
+      </section>
+      </div>
+
+      <!-- SCORE -->
+      <aside class="panel score" id="scorePanel" aria-live="polite">
+        <div class="sec-head">
+          <span class="sec-no">SCORE</span>
+          <h2>AI Slop 점수</h2>
+        </div>
+        <div class="score-empty" id="scoreEmpty">
+          <p class="score-empty-num">—</p>
+          <p>글을 붙여 넣으면 0~100점으로 판별합니다.<br>높을수록 AI 티가 진합니다.</p>
+        </div>
+        <div class="score-body" id="scoreBody" hidden>
+          <div class="score-top">
+            <div class="score-num"><span id="scoreNum">0</span><span class="score-max">/100</span></div>
+            <span class="grade" id="grade">CLEAN</span>
+          </div>
+          <p class="verdict" id="verdict"></p>
+          <ul class="axes" id="axes"></ul>
+          <p class="axes-note">다섯 축 모두 높을수록 AI 티가 진합니다. 45 초과는 HEAVY, 15 이하는 CLEAN.</p>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <p><strong>NO-SLOP.</strong> 입력한 글과 API 키는 서버로 전송되지 않습니다. 룰 기반 점수는 참고용이며, 최종 판단은 사람이 합니다.</p>
+  </footer>
+</div>
+
+<script src="js/analyzer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
